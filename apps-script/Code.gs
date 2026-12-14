@@ -8,7 +8,8 @@ function doPost(e) {
   if (p.website) return ContentService.createTextOutput('ok'); // ловушка для ботов
   const phone = String(p.phone || '').replace(/\D/g, '');
   if (!p.name || phone.length < 10) return ContentService.createTextOutput('invalid');
-  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET);
+  const ss = SpreadsheetApp.getActive();
+  const sh = ss.getSheetByName(SHEET) || ss.getSheets()[0]; // если листа «Заявки» нет, берём первый
   const clean = v => String(v || '').slice(0, 1000).replace(/^[=+\-@]/, "'$&"); // защита от формул
   sh.appendRow([new Date(), clean(p.name), clean(p.phone), clean(p.type), clean(p.district), clean(p.desc)]);
   if (NOTIFY_EMAIL) {
