@@ -250,7 +250,7 @@ const nav=document.getElementById('nav');
 document.getElementById('burger').onclick=()=>nav.classList.toggle('open');
 nav.querySelectorAll('a').forEach(a=>a.onclick=()=>nav.classList.remove('open'));
 
-const ENDPOINT='https://script.google.com/macros/s/AKfycbzQDGFkUXSioTCrEUHvUddfAbs2L4o8oNok3ACdg_UwcqupzH2YWuZLyeaTtzzYtUfKhw/exec'; // вставьте ссылку Apps Script вида https://script.google.com/macros/s/.../exec
+const ENDPOINT='https://script.google.com/macros/s/AKfycbxh784wdCuYPIMiEj2BlESRqekNaBqqW11-rNEeG6eqGjxZtj6LcLXQKMAnbemZWubqFw/exec'; // вставьте ссылку Apps Script вида https://script.google.com/macros/s/.../exec
 const form=document.getElementById('form');
 if(ENDPOINT){form.hidden=false;document.querySelector('.or').hidden=false}
 form.addEventListener('submit',async e=>{
