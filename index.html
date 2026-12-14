@@ -104,6 +104,7 @@ textarea{min-height:100px;resize:vertical}
 .rules{margin-left:18px;font-size:14px}.rules li{margin-bottom:4px}
 .pk{display:grid;gap:12px;margin:14px 0 22px}.pk>div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(8,126,255,.07)}.pk b{color:#fff;font:700 16px Manrope}.pk em{float:right;font:800 16px Manrope;font-style:normal;color:var(--cyan)}.pk small{display:block;margin-top:6px;font-size:13px}
 .cl{display:grid;gap:12px;align-content:start}.cbtn{display:flex;justify-content:space-between;padding:14px 18px;border:1px solid var(--line);border-radius:12px;color:#fff;font:600 15px Manrope;background:rgba(11,30,53,.7)}.cbtn span{color:var(--cyan);font-weight:500}a.cbtn:hover{border-color:var(--cyan)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px}.chk input{margin-top:3px}form[hidden]{display:none}
 /* footer */
 footer{border-top:1px solid rgba(25,200,255,.15);padding:44px 0 28px;margin-top:30px;font-size:14px}
 .fgrid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:28px}
@@ -215,6 +216,19 @@ footer a:hover{color:var(--cyan)}
 <section id="contacts"><div class="wrap"><div class="card contact">
  <div><h2>Свяжитесь с нами</h2><p>Опишите неисправность. Подскажем, что делать дальше, и договоримся о диагностике.</p></div>
  <div class="cl">
+  <form id="form" novalidate hidden>
+   <label>Имя<input name="name" required autocomplete="name"><span class="err" data-for="name"></span></label>
+   <label>Телефон<input name="phone" type="tel" required placeholder="+7 ___ ___-__-__" autocomplete="tel"><span class="err" data-for="phone"></span></label>
+   <label>Тип техники<select name="type"><option>Ноутбук</option><option>Крупная бытовая техника</option><option>Малая бытовая техника</option><option>Техника офиса</option></select></label>
+   <label>Район<select name="district"><option>Центральный</option><option>Адлерский</option></select></label>
+   <label>Описание неисправности<textarea name="desc" maxlength="1000"></textarea></label>
+   <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+   <label class="chk"><input type="checkbox" name="agree"> <span>Согласен на обработку персональных данных. <a class="link" href="privacy.html" target="_blank">Подробнее</a></span></label><span class="err" data-for="agree"></span>
+   <button class="btn" type="submit">Отправить заявку →</button>
+   <div id="msg" role="status"></div>
+  </form>
+  <p class="or" hidden>Или свяжитесь напрямую:</p>
+
   <a class="btn" href="tel:+79093987668">Позвонить: +7 909 398-76-68</a>
   <a class="cbtn" href="https://t.me/tehnikavporyadke" target="_blank" rel="noopener">Telegram <span>@tehnikavporyadke</span></a>
   <a class="cbtn" href="https://vk.com/tehnikavporyadke" target="_blank" rel="noopener">ВКонтакте <span>@tehnikavporyadke</span></a>
@@ -235,5 +249,24 @@ footer a:hover{color:var(--cyan)}
 const nav=document.getElementById('nav');
 document.getElementById('burger').onclick=()=>nav.classList.toggle('open');
 nav.querySelectorAll('a').forEach(a=>a.onclick=()=>nav.classList.remove('open'));
+
+const ENDPOINT=''; // вставьте ссылку Apps Script вида https://script.google.com/macros/s/.../exec
+const form=document.getElementById('form');
+if(ENDPOINT){form.hidden=false;document.querySelector('.or').hidden=false}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.target;let ok=true;
+ f.querySelectorAll('.err').forEach(x=>x.textContent='');
+ const err=(k,t)=>{f.querySelector('[data-for='+k+']').textContent=t;ok=false};
+ if(!f.name.value.trim())err('name','Укажите имя');
+ if(f.phone.value.replace(/\D/g,'').length<10)err('phone','Укажите телефон');
+ if(!f.agree.checked)err('agree','Нужно согласие на обработку данных');
+ if(!ok)return;
+ const btn=f.querySelector('button'),msg=document.getElementById('msg');btn.disabled=true;
+ try{
+  await fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:new URLSearchParams(new FormData(f))});
+  msg.textContent='Заявка принята. Мы перезвоним вам.';f.reset();
+ }catch(_){msg.textContent='Не удалось отправить заявку. Позвоните нам: +7 909 398-76-68.'}
+ msg.style.display='block';btn.disabled=false;
+});
 </script>
 </body></html>
